@@ -1,0 +1,1316 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn sử dụng Acont3d</title>
+<meta name="description" content="Hướng dẫn sử dụng Acont3d – phần mềm xếp hàng vào container và xe tải, trực quan 3D: nhập hàng, tính ma trận nghiệm, xếp trên 3D và xuất sơ đồ cho người đóng hàng.">
+<meta name="author" content="Nguyễn Thái An">
+<link rel="icon" type="image/svg+xml" href="anh/logo.svg">
+<script>
+  /* Áp nền sáng/tối đã chọn trước khi vẽ trang, tránh nháy màu */
+  (function () { try { var t = localStorage.getItem('acont3d-giao-dien'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();
+</script>
+<style>
+  :root {
+    --nen: #f5f7fb; --be-mat: #ffffff; --be-mat-2: #eef3f9; --chu: #0f172a; --chu-phu: #475569; --vien: #dbe3ee;
+    --nhan: #0369a1; --nhan-dac: #0369a1; --nhan-nen: #e0f2fe; --nhan-sang: #0ea5e9;
+    --la-nen: #e9f9f0; --la-vien: #34d399; --la-chu: #047857;
+    --vang-nen: #fff8eb; --vang-vien: #f59e0b; --vang-chu: #7a4600;
+    --bai-nen: #dcfce7; --bai-chu: #166534; --xe-nen: #dbeafe; --xe-chu: #1e40af;
+    --dau-nen: rgba(245, 247, 251, .88);
+    --toi: #0b1220; --toi-chu: #e6edf7; --toi-phu: #a9b8cc;
+    --bong: 0 1px 2px rgba(15, 23, 42, .05), 0 12px 32px rgba(15, 23, 42, .08);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --nen: #0b1220; --be-mat: #111b2e; --be-mat-2: #0e1828; --chu: #e6edf7; --chu-phu: #a3b3c8; --vien: #22324a;
+      --nhan: #7dd3fc; --nhan-dac: #0369a1; --nhan-nen: #0c2a3f; --nhan-sang: #38bdf8;
+      --la-nen: #0d2b22; --la-vien: #10b981; --la-chu: #6ee7b7;
+      --vang-nen: #2a1f0d; --vang-vien: #d99a1e; --vang-chu: #f6c76e;
+      --bai-nen: #0f3a26; --bai-chu: #86efac; --xe-nen: #13284d; --xe-chu: #93c5fd;
+      --dau-nen: rgba(11, 18, 32, .86);
+      --toi: #060b16;
+      --bong: 0 1px 2px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .3);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --nen: #0b1220; --be-mat: #111b2e; --be-mat-2: #0e1828; --chu: #e6edf7; --chu-phu: #a3b3c8; --vien: #22324a;
+    --nhan: #7dd3fc; --nhan-dac: #0369a1; --nhan-nen: #0c2a3f; --nhan-sang: #38bdf8;
+    --la-nen: #0d2b22; --la-vien: #10b981; --la-chu: #6ee7b7;
+    --vang-nen: #2a1f0d; --vang-vien: #d99a1e; --vang-chu: #f6c76e;
+    --bai-nen: #0f3a26; --bai-chu: #86efac; --xe-nen: #13284d; --xe-chu: #93c5fd;
+    --dau-nen: rgba(11, 18, 32, .86);
+    --toi: #060b16;
+    --bong: 0 1px 2px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .3);
+    color-scheme: dark;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0; background: var(--nen); color: var(--chu);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    font-size: 16px; line-height: 1.65;
+  }
+  img { max-width: 100%; height: auto; }
+  a { color: var(--nhan); }
+  h1, h2, h3, h4 { line-height: 1.25; margin: 0; }
+  p { margin: 0 0 12px; }
+  .khung { width: min(1120px, 100% - 32px); margin-inline: auto; }
+  [id] { scroll-margin-top: 84px; }
+  :focus-visible { outline: 3px solid var(--nhan-sang); outline-offset: 2px; }
+  .bo-qua { position: absolute; left: -9999px; top: 8px; z-index: 100; background: var(--be-mat); color: var(--chu); padding: 8px 14px; border-radius: 8px; }
+  .bo-qua:focus { left: 16px; }
+  kbd { font-family: inherit; font-size: .86em; font-weight: 700; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--vien); border-bottom-width: 2px; background: var(--be-mat); white-space: nowrap; }
+  .ky-hieu { font-family: Consolas, "Cascadia Mono", Menlo, monospace; font-size: .9em; background: var(--be-mat-2); border: 1px solid var(--vien); border-radius: 6px; padding: 1px 6px; }
+
+  /* ---------- Thanh đầu trang ---------- */
+  .dau { position: sticky; top: 0; z-index: 40; background: var(--dau-nen); -webkit-backdrop-filter: saturate(1.5) blur(10px); backdrop-filter: saturate(1.5) blur(10px); border-bottom: 1px solid var(--vien); }
+  .dau .khung { display: flex; align-items: center; gap: 12px; min-height: 60px; }
+  .thuong-hieu { display: flex; align-items: center; gap: 10px; color: var(--chu); text-decoration: none; font-weight: 800; white-space: nowrap; }
+  .thuong-hieu .ten { line-height: 1.1; }
+  .thuong-hieu small { display: block; font-size: 12px; font-weight: 600; color: var(--chu-phu); }
+  .logo { flex: none; display: block; width: 34px; height: 34px; }
+  /* Xếp từ trái + margin-left:auto ở mục đầu: menu vẫn sát phải, nhưng nếu thiếu chỗ thì tràn sang phải (cuộn tới được) thay vì bị cắt mất bên trái */
+  .dieu-huong { flex: 1; display: flex; justify-content: flex-start; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+  .dieu-huong a:first-child { margin-left: auto; }
+  .dieu-huong::-webkit-scrollbar { display: none; }
+  .dieu-huong a { padding: 8px 10px; border-radius: 8px; color: var(--chu-phu); text-decoration: none; font-weight: 600; font-size: 14.5px; white-space: nowrap; }
+  .dieu-huong a:hover { background: var(--be-mat-2); color: var(--chu); }
+  .doi-giao-dien { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--vien); background: var(--be-mat); color: var(--chu); display: grid; place-items: center; cursor: pointer; }
+  .icon-troi { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .icon-troi { display: block; }
+    :root:not([data-theme="light"]) .icon-trang { display: none; }
+  }
+  :root[data-theme="dark"] .icon-troi { display: block; }
+  :root[data-theme="dark"] .icon-trang { display: none; }
+  /* Tên phần mềm + 9 mục menu (khoảng 692 px) + nút nền cần khoảng 940 px; hẹp hơn thì menu xuống hàng riêng */
+  @media (max-width: 980px) {
+    .dau .khung { flex-wrap: wrap; gap: 4px 12px; padding-top: 8px; }
+    .thuong-hieu { flex: 1; }
+    .dieu-huong { order: 3; flex-basis: 100%; padding-bottom: 6px; }
+    .dieu-huong a:first-child { margin-left: 0; }
+    [id] { scroll-margin-top: 112px; }
+  }
+
+  /* ---------- Đầu trang ---------- */
+  .dau-trang {
+    background-color: var(--toi);
+    background-image: radial-gradient(900px 420px at 50% -80px, rgba(56, 189, 248, .20), transparent 70%),
+      linear-gradient(rgba(56, 189, 248, .07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, .07) 1px, transparent 1px);
+    background-size: auto, 44px 44px, 44px 44px;
+    color: var(--toi-chu); padding: 64px 0 56px;
+  }
+  .dau-trang .gioi-thieu { text-align: center; max-width: 840px; margin: 0 auto; }
+  .logo-lon { display: block; width: 76px; height: 76px; margin: 0 auto 18px; border-radius: 17px; box-shadow: 0 10px 40px rgba(56, 189, 248, .25); }
+  .nhan-nho { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(125, 211, 252, .35); background: rgba(56, 189, 248, .08); color: #7dd3fc; font-size: 13px; font-weight: 700; }
+  .dau-trang h1 { font-size: clamp(2.4rem, 7vw, 3.8rem); letter-spacing: -.02em; margin: 18px 0 6px; color: #fff; }
+  .dau-trang h1 span { color: #38bdf8; }
+  .phu-de { font-size: clamp(1.12rem, 2.6vw, 1.45rem); font-weight: 600; margin: 0; }
+  .dan { color: var(--toi-phu); font-size: 1.06rem; max-width: 700px; margin: 14px auto 0; }
+  .khau-hieu { display: inline-block; margin: 22px 0 0; padding: 10px 18px; border-radius: 10px; border-left: 4px solid #34d399; background: rgba(52, 211, 153, .10); color: #d1fae5; font-weight: 700; }
+  .nut-nhom { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 26px; }
+  .nut { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 11px; font-weight: 700; text-decoration: none; }
+  .nut-chinh { background: #38bdf8; color: #03131f; }
+  .nut-chinh:hover { background: #7dd3fc; }
+  .nut-phu { border: 1px solid rgba(148, 163, 184, .45); color: var(--toi-chu); }
+  .nut-phu:hover { background: rgba(148, 163, 184, .14); }
+  .nut-dac { background: var(--nhan-dac); color: #fff; }
+  .nut-dac:hover { background: #075985; }
+  .nut-vien { background: var(--be-mat); color: var(--chu); border: 1px solid var(--vien); font: inherit; font-weight: 700; cursor: pointer; }
+  .nut-vien:hover { border-color: var(--nhan-sang); color: var(--nhan); }
+  .so-lieu { list-style: none; padding: 0; margin: 24px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; color: var(--toi-phu); font-size: 14.5px; }
+  .so-lieu li::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #34d399; margin-right: 8px; vertical-align: middle; }
+  .anh-hero { margin: 44px auto 0; max-width: 1080px; }
+  .anh.anh-hero a.mo-anh { border-color: rgba(125, 211, 252, .28); box-shadow: 0 20px 70px rgba(56, 189, 248, .16); }
+  .anh.anh-hero figcaption { color: var(--toi-phu); text-align: center; }
+
+  /* ---------- Khung mục ---------- */
+  .muc { padding: 76px 0; }
+  .muc.nen-phu { background: var(--be-mat-2); }
+  .muc.nen-phu .the, .muc.nen-phu .cn, .muc.nen-phu .hoi { background: var(--be-mat); }
+  .muc-dau { max-width: 780px; margin-bottom: 34px; }
+  .kicker { display: inline-block; color: var(--nhan); font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+  .muc h2 { font-size: clamp(1.65rem, 3.6vw, 2.25rem); letter-spacing: -.01em; margin: 6px 0 12px; }
+  .muc-dau p { color: var(--chu-phu); font-size: 1.06rem; }
+  .tieu-de-phu { font-size: 1.3rem; margin: 48px 0 16px; }
+  .luoi { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+  .the { background: var(--be-mat); border: 1px solid var(--vien); border-radius: 14px; padding: 20px; }
+  .the h3 { font-size: 1.06rem; margin: 12px 0 6px; }
+  .the p { color: var(--chu-phu); margin: 0; font-size: .97rem; }
+  .bieu-tuong { width: 42px; height: 42px; border-radius: 11px; background: var(--nhan-nen); display: grid; place-items: center; font-size: 21px; }
+  .ket-luan { margin: 24px 0 0; font-size: 1.04rem; max-width: 860px; }
+  .khau-hieu-lon { margin: 20px 0 0; padding: 16px 20px; border-radius: 12px; border-left: 4px solid var(--la-vien); background: var(--la-nen); font-size: 1.15rem; font-weight: 700; }
+  .tu-ngu { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); margin: 0; }
+  .tu-ngu div { background: var(--be-mat); border: 1px solid var(--vien); border-radius: 12px; padding: 14px 16px; }
+  .tu-ngu dt { font-weight: 800; }
+  .tu-ngu dd { margin: 4px 0 0; color: var(--chu-phu); font-size: .96rem; }
+
+  /* ---------- Ảnh ---------- */
+  .anh { margin: 0; }
+  .anh a.mo-anh { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--vien); background: #0b1220; box-shadow: var(--bong); cursor: zoom-in; }
+  .anh img { display: block; width: 100%; height: auto; }
+  .anh figcaption { margin-top: 9px; font-size: .9rem; color: var(--chu-phu); }
+  .anh.giua { margin-inline: auto; }
+  .hai-anh, .ba-anh { display: grid; gap: 18px; align-items: start; margin-top: 18px; }
+  .hai-anh { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .ba-anh { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+
+  /* ---------- Bốn bước ---------- */
+  .buoc { display: grid; gap: 22px; background: var(--be-mat); border: 1px solid var(--vien); border-radius: 16px; padding: 24px; margin-bottom: 20px; }
+  @media (min-width: 920px) { .buoc { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; padding: 30px; } }
+  .so-buoc { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--nhan-dac); color: #fff; font-weight: 800; margin-bottom: 12px; }
+  .buoc h3 { font-size: 1.3rem; margin-bottom: 10px; }
+  .buoc ul { margin: 0; padding-left: 20px; }
+  .buoc li { margin-bottom: 6px; }
+
+  /* ---------- Ảnh có chú giải ---------- */
+  .man-hinh a.mo-anh { position: relative; overflow: visible; }
+  .man-hinh img { border-radius: 12px; }
+  .vung { position: absolute; border: 2px solid #f59e0b; border-radius: 8px; background: rgba(245, 158, 11, .07); pointer-events: none; }
+  .vung b { position: absolute; top: -12px; left: -12px; width: 26px; height: 26px; border-radius: 50%; background: #f59e0b; color: #1c1100; font-size: 13px; font-weight: 800; line-height: 26px; text-align: center; box-shadow: 0 0 0 2px #0b1220; }
+  .vung b.goc-duoi { top: auto; left: auto; right: 3%; bottom: 3%; }
+  @media (max-width: 640px) {
+    .vung { border-width: 1.5px; }
+    .vung b { width: 20px; height: 20px; line-height: 20px; font-size: 11px; top: -9px; left: -9px; }
+  }
+  .chu-giai { list-style: none; counter-reset: cg; padding: 0; margin: 24px 0 0; display: grid; gap: 10px 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+  .chu-giai li { counter-increment: cg; position: relative; padding-left: 38px; }
+  .chu-giai li::before { content: counter(cg); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%; background: #f59e0b; color: #1c1100; font-weight: 800; font-size: 13px; line-height: 26px; text-align: center; }
+
+  /* ---------- Bảng ---------- */
+  .cuon-ngang { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--vien); border-radius: 12px; background: var(--be-mat); margin-top: 14px; }
+  .bang { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  .bang th, .bang td { padding: 10px 13px; text-align: left; border-bottom: 1px solid var(--vien); vertical-align: top; }
+  .bang thead th { background: var(--be-mat-2); font-weight: 700; white-space: nowrap; }
+  .bang tbody tr:last-child td { border-bottom: 0; }
+  .bang .so { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bang .chu-dam { font-weight: 700; white-space: nowrap; }
+  .bang.tra-nhanh { min-width: 660px; }
+  .bang.tra-nhanh td:first-child { font-weight: 800; color: var(--nhan); width: 44px; }
+
+  /* ---------- Chức năng ---------- */
+  .muc-luc-nhom { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .muc-luc-nhom a { display: inline-block; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--vien); background: var(--be-mat); color: var(--chu); text-decoration: none; font-weight: 600; font-size: 14.5px; }
+  .muc-luc-nhom a:hover { border-color: var(--nhan-sang); color: var(--nhan); }
+  .nhom { display: flex; align-items: center; gap: 14px; margin: 64px 0 10px; }
+  .nhom-chu { flex: none; width: 46px; height: 46px; border-radius: 13px; background: linear-gradient(135deg, #0284c7, #10b981); color: #fff; font-weight: 800; font-size: 1.25rem; display: grid; place-items: center; }
+  .nhom h3 { font-size: clamp(1.3rem, 2.6vw, 1.55rem); }
+  .nhom-mo-ta { color: var(--chu-phu); margin: 0 0 20px; max-width: 800px; }
+  .cn { background: var(--be-mat); border: 1px solid var(--vien); border-radius: 14px; padding: 22px; margin-bottom: 16px; }
+  .luoi-cn { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); margin-bottom: 16px; }
+  .luoi-cn .cn { margin-bottom: 0; }
+  .cn-dau { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 6px; }
+  .cn-so { min-width: 40px; height: 40px; padding: 0 9px; border-radius: 10px; background: var(--nhan-dac); color: #fff; font-weight: 800; display: grid; place-items: center; }
+  .cn h4 { font-size: 1.14rem; }
+  .nhan-vt { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+  .vt-bai { background: var(--bai-nen); color: var(--bai-chu); }
+  .vt-xe { background: var(--xe-nen); color: var(--xe-chu); }
+  .cn p { margin: 8px 0 0; }
+  .cn ul, .cn ol { margin: 8px 0 0; padding-left: 22px; }
+  .cn li { margin-bottom: 5px; }
+  .cn .anh { margin-top: 16px; }
+  .vi-du { margin-top: 14px; padding: 12px 15px; border-radius: 10px; background: var(--be-mat-2); border-left: 3px solid var(--nhan-sang); font-size: .96rem; }
+  .vi-du p { margin: 0; }
+  .vi-du p + p { margin-top: 6px; }
+  @media (min-width: 920px) {
+    .cn.co-anh { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 28px; align-items: start; }
+    .cn.co-anh > .anh { margin-top: 0; }
+    .cn.co-anh > .ca-hang { grid-column: 1 / -1; margin-top: 18px; }
+  }
+
+  /* ---------- Lưu ý ---------- */
+  .luu-y { display: flex; gap: 12px; padding: 14px 16px; border-radius: 12px; border: 1px solid; margin-top: 16px; font-size: .97rem; }
+  .luu-y > span:first-child { flex: none; font-size: 1.15rem; line-height: 1.5; }
+  .luu-y p { margin: 0; }
+  .luu-y p + p { margin-top: 6px; }
+  .canh-bao { background: var(--vang-nen); border-color: var(--vang-vien); color: var(--vang-chu); }
+  .meo { background: var(--la-nen); border-color: var(--la-vien); }
+  .ghi-chu { background: var(--nhan-nen); border-color: var(--nhan-sang); }
+
+  /* ---------- Hỏi đáp ---------- */
+  .hoi { background: var(--be-mat); border: 1px solid var(--vien); border-radius: 12px; padding: 0 18px; margin-bottom: 10px; }
+  .hoi summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; font-weight: 700; }
+  .hoi summary::-webkit-details-marker { display: none; }
+  .hoi summary::after { content: "+"; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--be-mat-2); color: var(--nhan); display: grid; place-items: center; font-weight: 800; }
+  .hoi[open] summary::after { content: "−"; }
+  .hoi p { color: var(--chu-phu); margin: 0 0 16px; }
+
+  /* ---------- Liên hệ ---------- */
+  .lien-he { display: grid; gap: 28px; align-items: start; }
+  @media (min-width: 920px) { .lien-he { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; } }
+  .lien-he-dan { color: var(--chu-phu); font-size: 1.06rem; max-width: 640px; }
+  .dia-chi-thu { margin: 16px 0 20px; font-size: clamp(1.45rem, 4.2vw, 2rem); font-weight: 800; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .dia-chi-thu a { color: var(--chu); text-decoration: none; border-bottom: 3px solid #f97316; }
+  .dia-chi-thu a:hover { color: var(--nhan); }
+  .nut-hang { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .bao-chep { font-size: .92rem; font-weight: 700; color: var(--la-chu); }
+  .nho { color: var(--chu-phu); font-size: .92rem; margin: 14px 0 0; }
+  .lien-he-mau h3 { font-size: 1.1rem; margin: 0 0 10px; }
+  .lien-he-mau ol { margin: 0; padding-left: 20px; }
+  .lien-he-mau li { margin-bottom: 6px; }
+
+  /* ---------- Chân trang ---------- */
+  .chan { background: var(--toi); color: var(--toi-phu); padding: 44px 0; font-size: .95rem; }
+  .chan-thuong-hieu { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; }
+  .chan-thuong-hieu img { display: block; flex: none; }
+  .chan a { color: #7dd3fc; }
+  .chan .khung { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+  .chan strong { color: var(--toi-chu); }
+  .chan p { margin: 0 0 8px; }
+
+  /* ---------- Phóng to ảnh ---------- */
+  #phong-to { border: 0; padding: 0; margin: 0; background: transparent; width: 100%; height: 100%; max-width: none; max-height: none; }
+  #phong-to::backdrop { background: rgba(2, 6, 23, .9); }
+  #phong-to .hop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; height: 100%; padding: 24px 16px; cursor: zoom-out; }
+  #phong-to img { max-width: 100%; max-height: calc(100vh - 110px); width: auto; height: auto; border-radius: 10px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+  #phong-to p { color: #e2e8f0; text-align: center; max-width: 900px; margin: 0; font-size: .95rem; }
+  #phong-to .dong { position: fixed; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .3); background: rgba(15, 23, 42, .75); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
+
+  @media print {
+    .dau, .bo-qua, #phong-to, .nut-nhom { display: none !important; }
+    .muc, .dau-trang { padding: 24px 0; }
+  }
+</style>
+</head>
+<body>
+<a class="bo-qua" href="#noi-dung">Bỏ qua, tới nội dung chính</a>
+
+<header class="dau">
+  <div class="khung">
+    <a class="thuong-hieu" href="#noi-dung">
+      <img class="logo" src="anh/logo.svg" width="34" height="34" alt="">
+      <span class="ten">Acont3d<small>Hướng dẫn sử dụng</small></span>
+    </a>
+    <nav class="dieu-huong" aria-label="Mục lục">
+      <a href="#bai-toan">Bài toán</a>
+      <a href="#uu-diem">Ưu điểm</a>
+      <a href="#bat-dau">Bắt đầu</a>
+      <a href="#giao-dien">Giao diện</a>
+      <a href="#chuc-nang">Chức năng</a>
+      <a href="#thanh-menu">Menu</a>
+      <a href="#tra-nhanh">Tra nhanh</a>
+      <a href="#hoi-dap">Hỏi đáp</a>
+      <a href="#lien-he">Liên hệ</a>
+    </nav>
+    <button id="doi-giao-dien" class="doi-giao-dien" type="button" aria-label="Đổi nền sáng hoặc tối" title="Đổi nền sáng / tối">
+      <svg class="icon-trang" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="icon-troi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="noi-dung">
+
+  <!-- ===================== ĐẦU TRANG ===================== -->
+  <section class="dau-trang">
+    <div class="khung">
+      <div class="gioi-thieu">
+        <img class="logo-lon" src="anh/logo.svg" width="76" height="76" alt="">
+        <span class="nhan-nho">Hướng dẫn sử dụng · Phiên bản 1.0.0</span>
+        <h1>Acont<span>3d</span></h1>
+        <p class="phu-de">Phần mềm xếp hàng vào container và xe tải, trực quan 3D</p>
+        <p class="dan">Nhập danh sách hàng, phần mềm tính sẵn mọi cách xếp hợp lệ và dựng hàng thành từng khối trên bãi 3D cạnh xe. Bạn chọn cách xếp bằng chuột phải; phần mềm đặt hàng, kiểm tra và xuất sơ đồ cho người đóng hàng.</p>
+        <p class="khau-hieu">Người quyết định cách xếp, máy lo tính và kiểm.</p>
+        <div class="nut-nhom">
+          <a class="nut nut-chinh" href="#bat-dau">Bắt đầu trong 4 bước</a>
+          <a class="nut nut-phu" href="#chuc-nang">Xem 20 chức năng</a>
+          <!-- Khi có bản cài đặt, thêm nút tải về tại đây, ví dụ:
+          <a class="nut nut-phu" href="LIEN_KET_TAI_VE">Tải bản cài đặt (.msi)</a> -->
+        </div>
+        <ul class="so-lieu">
+          <li>4 container mẫu + thùng xe tự chọn</li>
+          <li>20 chức năng chuột phải</li>
+          <li>Xuất ảnh A4 và Excel</li>
+          <li>16 ngôn ngữ</li>
+        </ul>
+      </div>
+      <figure class="anh anh-hero">
+        <a class="mo-anh" href="anh/anh-dau-trang.webp">
+          <img src="anh/anh-dau-trang.webp" width="2343" height="1284" fetchpriority="high" decoding="async"
+            alt="Khung 3D của Acont3d: container 40ft High Cube đã xếp 4 mã hàng thành từng khối màu đỏ, xanh lá, xanh dương và cam; bên trái là bãi hàng lưới xanh lục còn vài cột chờ xếp.">
+        </a>
+        <figcaption>Lô mẫu: 4 mã hàng, 570 thùng trên container 40ft High Cube. 556 thùng đã vào xe, 14 thùng còn chờ ngoài bãi.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ===================== BÀI TOÁN ===================== -->
+  <section class="muc" id="bai-toan">
+    <div class="khung">
+      <div class="muc-dau">
+        <span class="kicker">Bài toán và lời giải</span>
+        <h2>Xếp kín xe khi một chuyến có nhiều mã hàng</h2>
+        <p>Mỗi mã hàng có một cỡ thùng riêng. Với từng mã, người xếp phải chọn đặt thùng dọc hay ngang, một hàng ngang đặt được mấy cột, chồng được mấy lớp; rồi còn phải tính mã nào ghép chung một hàng với mã nào cho vừa bề ngang xe. Chỉ vài mã hàng đã có hàng trăm cách kết hợp. Tính tay vừa chậm vừa dễ sai, và thường để lại khe hở: cuối cùng phải bỏ bớt hàng hoặc thuê thêm xe.</p>
+        <p><strong>Acont3d giải bài toán tổ hợp này ngay khi bạn bấm tính, trước khi xếp thùng đầu tiên:</strong></p>
+      </div>
+      <div class="luoi">
+        <article class="the">
+          <div class="bieu-tuong" aria-hidden="true">🧩</div>
+          <h3>Nghiệm thuần</h3>
+          <p>Với từng mã: các cách xếp kín một hàng ngang chỉ bằng thùng của mã đó, đặt dọc, đặt ngang hoặc trộn cả hai.</p>
+        </article>
+        <article class="the">
+          <div class="bieu-tuong" aria-hidden="true">🔗</div>
+          <h3>Nghiệm kết nối</h3>
+          <p>Với từng cặp mã: cách ghép hai mã chung một hàng ngang cho vừa khít bề ngang xe.</p>
+        </article>
+        <article class="the">
+          <div class="bieu-tuong" aria-hidden="true">🔧</div>
+          <h3>Cứu vách</h3>
+          <p>Mã không có cách xếp kín thì tìm cách chừa khe 10–20 cm bên hông mà hàng vẫn tựa chắc vào vách.</p>
+        </article>
+        <article class="the">
+          <div class="bieu-tuong" aria-hidden="true">🌊</div>
+          <h3>Chiều cao mục tiêu</h3>
+          <p>Chiều cao “mặt nước” = tổng thể tích hàng ÷ diện tích sàn xe, để hàng dàn đều cả xe, không chỗ cao chỗ thấp.</p>
+        </article>
+      </div>
+      <p class="ket-luan">Sau đó, mỗi mã được dựng sẵn thành khối trên <strong>bãi hàng 3D</strong> cạnh xe. Bạn chỉ việc chọn cách xếp; phần mềm tự đặt hàng vào xe, tự kiểm tra, và trả hàng về chỗ cũ nếu thao tác không hợp lệ.</p>
+      <p class="khau-hieu-lon">Người quyết định cách xếp, máy lo tính và kiểm.</p>
+
+      <h3 class="tieu-de-phu" id="tu-ngu">Một vài từ cần biết</h3>
+      <dl class="tu-ngu">
+        <div><dt>Mã hàng (SKU)</dt><dd>Một loại hàng, mọi thùng cùng kích thước.</dd></div>
+        <div><dt>Cột</dt><dd>Các thùng chồng thẳng đứng từ sàn lên.</dd></div>
+        <div><dt>Lớp</dt><dd>Một tầng thùng trong cột.</dd></div>
+        <div><dt>Vách</dt><dd>Một hàng cột xếp ngang, từ vách trái sang vách phải của xe.</dd></div>
+        <div><dt>Khối (IDM Block)</dt><dd>Nhiều vách cùng một cách xếp; phần mềm xử lý chúng như một khối.</dd></div>
+        <div><dt>Nghiệm</dt><dd>Một cách xếp hợp lệ do phần mềm tính sẵn.</dd></div>
+        <div><dt>Khe</dt><dd>Phần bề ngang xe còn dư sau khi xếp xong một vách.</dd></div>
+        <div><dt>Bãi hàng</dt><dd>Vùng lưới xanh lục cạnh xe trên khung 3D, nơi hàng chờ xếp.</dd></div>
+        <div><dt>Đầu xe, đuôi xe</dt><dd>Đầu xe là vách trước; đuôi xe là phía cửa.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ===================== ƯU ĐIỂM ===================== -->
+  <section class="muc nen-phu" id="uu-diem">
+    <div class="khung">
+      <div class="muc-dau">
+        <span class="kicker">Nhanh hơn ở đâu</span>
+        <h2>Phần mềm giúp bạn xếp nhanh hơn</h2>
+        <p>Việc tính toán và kiểm tra do máy làm; bạn tập trung vào quyết định xếp mã nào, ở đâu.</p>
+      </div>
+      <div class="luoi">
+        <article class="the">
+          <div class="bieu-tuong" aria-hidden="true">⚡</div>
+          <h3>Mọi tổ hợp trong vài giây</h3>
+          <p>Bấm nút tính một lần là có đủ nghiệm thuần, nghiệm kết nối và nghiên cứu mảng. Trong lúc tính có vòng tiến độ và nút Hủy; từ 30 mã trở lên phần mềm báo trước vì có thể tính lâu.</p>
+        </article>
+        <article class="the">
+          <div class="bieu-tuong" aria-hidden="true">📦</div>
+          <h3>Xếp cả mã bằng một lệnh</h3>
+          <p>Chuột phải lên khối ngoài bãi, chọn nghiệm: toàn bộ thùng của mã vào xe theo đúng cách xếp đó.</p>
+        </article>
+        <article class="the">
+          <div class="bieu-tuong" aria-hidden="true">🖱️</div>
+          <h3>Kéo thả ngay trên 3D</h3>
+          <p>Cầm một cột hoặc cả khối, lăn chuột để nâng hạ 10 cm, bấm để thả. Bấm <kbd>Esc</kbd> là hủy.</p>
+        </article>
+        <article class="the">
+          <div class="bieu-tuong" aria-hidden="true">✅</div>
+          <h3>Tự kiểm tra sau mỗi thao tác</h3>
+          <p>Đủ số thùng, nằm gọn trong lòng xe, không chồng lấn, có mặt đỡ chắc. Thao tác không đạt thì hàng tự trở về chỗ cũ.</p>
+        </article>
+        <article class="the">
+          <div class="bieu-tuong" aria-hidden="true">🖨️</div>
+          <h3>Sơ đồ cho người đóng hàng</h3>
+          <p>Xuất ảnh sơ đồ 2D khổ A4 và file Excel in vừa một trang.</p>
+        </article>
+        <article class="the">
+          <div class="bieu-tuong" aria-hidden="true">💾</div>
+          <h3>Lưu phiên, mở lại không phải tính</h3>
+          <p>File <span class="ky-hieu">.acont3d</span> có con dấu để phát hiện file bị sửa hoặc hỏng. Giao diện có 16 ngôn ngữ.</p>
+        </article>
+        <article class="the">
+          <div class="bieu-tuong" aria-hidden="true">🚚</div>
+          <h3>Đúng với xe của bạn</h3>
+          <p>Ngoài 4 container mẫu, bạn tự nhập kích thước lòng trong và tải trọng của xe thật, nên phương án sát với thực tế hơn.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BẮT ĐẦU ===================== -->
+  <section class="muc" id="bat-dau">
+    <div class="khung">
+      <div class="muc-dau">
+        <span class="kicker">Bắt đầu</span>
+        <h2>Xếp một chuyến hàng trong 4 bước</h2>
+        <p>Các ảnh dưới đây dùng cùng một lô mẫu: Nồi cơm điện, Quạt điện, Ấm siêu tốc và Lò vi sóng trên container 40ft High Cube.</p>
+      </div>
+
+      <div class="buoc">
+        <div>
+          <span class="so-buoc">1</span>
+          <h3>Chọn xe và nhập hàng</h3>
+          <ul>
+            <li>Ở mục <strong>1. Loại Container / Thùng xe</strong>, chọn container mẫu hoặc thùng xe tự chọn của bạn.</li>
+            <li>Nhập số hiệu container và biển số xe nếu muốn in lên sơ đồ.</li>
+            <li>Mỗi mã hàng một dòng: tên, tổng số sản phẩm, số sản phẩm mỗi thùng, kg mỗi thùng và kích thước thùng (cm). Số thùng tự tính.</li>
+          </ul>
+        </div>
+        <figure class="anh">
+          <a class="mo-anh" href="anh/bang-nhap.webp">
+            <img src="anh/bang-nhap.webp" width="1260" height="670" loading="lazy" decoding="async"
+              alt="Phần cấu hình: chọn 40ft High Cube, số hiệu TCNU 987654-2, biển số 51C-123.45 và bảng 4 dòng hàng với màu, tổng sản phẩm, sản phẩm mỗi thùng, số thùng, kg mỗi thùng và kích thước.">
+          </a>
+          <figcaption>Bảng nhập của lô mẫu. Cột Số T. (số thùng) tự tính từ Tổng SP và SP/Thùng.</figcaption>
+        </figure>
+      </div>
+
+      <div class="buoc">
+        <div>
+          <span class="so-buoc">2</span>
+          <h3>Bấm TÍNH MA TRẬN &amp; TẠO LÔ THỦ CÔNG</h3>
+          <ul>
+            <li>Phần mềm tính mọi nghiệm, rồi dựng từng mã thành khối trên bãi hàng cạnh xe.</li>
+            <li>Bảng nghiệm văn bản bên trái liệt kê toàn bộ nghiệm đã tìm được.</li>
+            <li>Lô nhiều mã có thể tính lâu: trên màn hình có vòng tiến độ, bấm <strong>Hủy</strong> nếu muốn dừng.</li>
+          </ul>
+        </div>
+        <figure class="anh">
+          <a class="mo-anh" href="anh/bai-hang-3d.webp">
+            <img src="anh/bai-hang-3d.webp" width="2343" height="1284" loading="lazy" decoding="async"
+              alt="Khung 3D sau khi tính: 4 khối hàng màu cam, xanh dương, đỏ và xanh lá nằm trên bãi lưới xanh lục; container bên cạnh còn trống.">
+          </a>
+          <figcaption>Sau khi tính: 570 thùng của 4 mã nằm sẵn trên bãi, xe còn trống.</figcaption>
+        </figure>
+      </div>
+
+      <div class="buoc">
+        <div>
+          <span class="so-buoc">3</span>
+          <h3>Xếp và chỉnh trên 3D</h3>
+          <ul>
+            <li>Chuột phải lên một khối ngoài bãi, chọn chức năng, ví dụ <strong>1. Xếp hết hàng vào xe</strong>, rồi chọn nghiệm.</li>
+            <li>Làm tiếp với các mã còn lại. Dùng ép vách, tăng lớp, cầm cột… để bịt khe.</li>
+            <li>Mục bị làm mờ là không dùng được ở chỗ bạn vừa bấm.</li>
+          </ul>
+        </div>
+        <figure class="anh">
+          <a class="mo-anh" href="anh/menu-bai.webp">
+            <img src="anh/menu-bai.webp" width="1305" height="900" loading="lazy" decoding="async"
+              alt="Menu chuột phải trên khối SKU1 Nồi cơm điện ngoài bãi, liệt kê 20 chức năng; mục 1 đang mở với hai nghiệm Thuần dọc 5 cột mỗi vách và Thuần ngang 3 cột mỗi vách.">
+          </a>
+          <figcaption>Menu chuột phải trên khối Nồi cơm điện. Mục 1 liệt kê 2 nghiệm: Thuần dọc 5 cột/vách và Thuần ngang 3 cột/vách.</figcaption>
+        </figure>
+      </div>
+
+      <div class="buoc">
+        <div>
+          <span class="so-buoc">4</span>
+          <h3>Xuất sơ đồ và lưu phiên</h3>
+          <ul>
+            <li><strong>File → Xuất file ảnh (.png)</strong>: sơ đồ 2D khổ A4 cho người đóng hàng.</li>
+            <li><strong>File → Xuất file Excel (.xlsx)</strong>: bảng kê kèm sơ đồ, in vừa một trang.</li>
+            <li><strong>File → Lưu thành…</strong>: lưu phiên ra file <span class="ky-hieu">.acont3d</span>, lần sau mở lại làm tiếp.</li>
+          </ul>
+        </div>
+        <figure class="anh giua" id="so-do-mau" style="max-width:520px">
+          <a class="mo-anh" href="anh/so-do-2d.webp">
+            <img src="anh/so-do-2d.webp" width="1400" height="1980" loading="lazy" decoding="async"
+              alt="Sơ đồ đóng hàng container 2D khổ A4: danh mục hàng bên trái, mặt bằng xe từ đầu xe tới đuôi xe với số lớp trên từng ô, thước đo hai bên vách, ô khe màu hồng và bảng tổng kết ở cuối.">
+          </a>
+          <figcaption>Sơ đồ 2D của lô mẫu. Số trong mỗi ô là số lớp của cột; ô hồng là khe còn trống.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== GIAO DIỆN ===================== -->
+  <section class="muc nen-phu" id="giao-dien">
+    <div class="khung">
+      <div class="muc-dau">
+        <span class="kicker">Giao diện</span>
+        <h2>Làm quen với màn hình</h2>
+        <p>Bên trái là dữ liệu và bảng kết quả, bên phải là khung 3D. Bấm vào ảnh để xem lớn.</p>
+      </div>
+      <figure class="anh man-hinh">
+        <a class="mo-anh" href="anh/toan-man-hinh.webp">
+          <img src="anh/toan-man-hinh.webp" width="2373" height="1356" loading="lazy" decoding="async"
+            alt="Toàn màn hình Acont3d: bên trái là thanh menu, phần chọn xe, bảng hàng, nút tính, bảng thống kê và bảng nghiệm; bên phải là khung 3D với bảng trạng thái và các công cụ.">
+          <span class="vung" style="left:1.18%;top:6.19%;width:52.85%;height:3.1%" aria-hidden="true"><b>1</b></span>
+          <span class="vung" style="left:1.26%;top:12.98%;width:52.68%;height:15.63%" aria-hidden="true"><b>2</b></span>
+          <span class="vung" style="left:1.26%;top:29.5%;width:52.68%;height:19.62%" aria-hidden="true"><b>3</b></span>
+          <span class="vung" style="left:1.26%;top:49.71%;width:52.68%;height:3.83%" aria-hidden="true"><b>4</b></span>
+          <span class="vung" style="left:1.26%;top:59.22%;width:52.68%;height:22.49%" aria-hidden="true"><b>5</b></span>
+          <span class="vung" style="left:1.26%;top:82.6%;width:52.68%;height:16.96%" aria-hidden="true"><b>6</b></span>
+          <span class="vung" style="left:55.2%;top:5.6%;width:44.33%;height:94.1%" aria-hidden="true"><b class="goc-duoi">7</b></span>
+          <span class="vung" style="left:55.75%;top:10.32%;width:24.65%;height:28.02%" aria-hidden="true"><b>8</b></span>
+          <span class="vung" style="left:91.15%;top:5.9%;width:7.88%;height:2.95%" aria-hidden="true"><b>9</b></span>
+        </a>
+      </figure>
+      <ol class="chu-giai">
+        <li><strong>Thanh menu</strong>: Setting (giới thiệu, ngôn ngữ, thông số thùng), File (lưu, mở, xuất), Edit (làm mới, tạo trang mới).</li>
+        <li><strong>Chọn xe</strong>: container mẫu hoặc thùng xe tự chọn; số hiệu container và biển số xe để in lên sơ đồ.</li>
+        <li><strong>Bảng hàng</strong>: mỗi dòng một mã hàng; nút thêm loại hàng mới và hàng bổ sung.</li>
+        <li><strong>Nút tính</strong>: TÍNH MA TRẬN &amp; TẠO LÔ THỦ CÔNG.</li>
+        <li><strong>Bảng thống kê</strong>: tổng sản phẩm, số thùng, kg và m³ của từng mã.</li>
+        <li><strong>Bảng nghiệm văn bản</strong>: mọi nghiệm đã tính; sao chép hoặc lưu TXT.</li>
+        <li><strong>Khung 3D</strong>: xe (khung viền xanh) và bãi hàng (lưới xanh lục). Chuột phải lên hàng để mở menu.</li>
+        <li><strong>Bảng trạng thái</strong>: số thùng trong xe, ngoài bãi, đang cầm; kiểm đếm; thông báo của thao tác vừa làm.</li>
+        <li><strong>Công cụ 3D</strong>: <span class="ky-hieu">📏 cm</span> bật thước đo, <span class="ky-hieu">✏ ▼</span> hiện số lớp trên nóc cột, <span class="ky-hieu">⛶</span> phóng to khung 3D.</li>
+      </ol>
+
+      <h3 class="tieu-de-phu" id="chuot-phim">Chuột và bàn phím trên khung 3D</h3>
+      <div class="cuon-ngang">
+        <table class="bang">
+          <thead><tr><th scope="col">Thao tác</th><th scope="col">Kết quả</th></tr></thead>
+          <tbody>
+            <tr><td>Kéo chuột trái</td><td>Xoay góc nhìn</td></tr>
+            <tr><td>Lăn chuột</td><td>Phóng to, thu nhỏ góc nhìn</td></tr>
+            <tr><td>Chuột phải lên cột hoặc khối</td><td>Mở menu 20 chức năng</td></tr>
+            <tr><td>Đang cầm hàng: lăn chuột về phía mình / đẩy ra</td><td>Nâng / hạ hàng 10 cm</td></tr>
+            <tr><td>Đang cầm hàng: bấm chuột trái</td><td>Thả hàng; phần mềm kiểm tra rồi mới nhận</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Hủy thao tác đang cầm, hàng trở về chỗ cũ</td></tr>
+            <tr><td>Nút <span class="ky-hieu">−</span> / <span class="ky-hieu">+</span> trên bảng trạng thái</td><td>Thu gọn / mở rộng bảng</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CHỨC NĂNG ===================== -->
+  <section class="muc" id="chuc-nang">
+    <div class="khung">
+      <div class="muc-dau">
+        <span class="kicker">Chức năng</span>
+        <h2>Các chức năng, từ chuẩn bị tới xuất kết quả</h2>
+        <p>Phần lớn chức năng nằm trong menu chuột phải trên khung 3D, đánh số 1–20. Mỗi mục ghi rõ dùng được ở đâu: <span class="nhan-vt vt-bai">Bãi</span> là hàng ngoài bãi, <span class="nhan-vt vt-xe">Xe</span> là hàng trong xe.</p>
+      </div>
+      <ul class="muc-luc-nhom">
+        <li><a href="#nhom-a">A. Chuẩn bị dữ liệu</a></li>
+        <li><a href="#nhom-b">B. Xếp nhanh từ bãi vào xe</a></li>
+        <li><a href="#nhom-c">C. Cầm, cắt, xoay bằng tay</a></li>
+        <li><a href="#nhom-d">D. Ép sát, bỏ khe</a></li>
+        <li><a href="#nhom-e">E. Thêm, bớt lớp</a></li>
+        <li><a href="#nhom-f">F. Đổi cách xếp</a></li>
+        <li><a href="#nhom-g">G. Kiểm tra và xuất kết quả</a></li>
+      </ul>
+
+      <!-- ---------- Nhóm A ---------- -->
+      <div class="nhom" id="nhom-a"><span class="nhom-chu">A</span><h3>Chuẩn bị dữ liệu</h3></div>
+      <p class="nhom-mo-ta">Nhập đúng hàng và đúng xe là bước quan trọng nhất: mọi nghiệm đều tính từ đây.</p>
+
+      <article class="cn">
+        <div class="cn-dau"><h4>Bảng nhập hàng</h4></div>
+        <p>Mỗi dòng là một mã hàng (xem ảnh ở <a href="#bat-dau">Bước 1</a>). Các cột cần nhập:</p>
+        <div class="cuon-ngang">
+          <table class="bang">
+            <thead><tr><th scope="col">Cột</th><th scope="col">Ý nghĩa</th></tr></thead>
+            <tbody>
+              <tr><td class="chu-dam">Tên hàng</td><td>Tên của mã hàng, hiện trên 3D, sơ đồ và Excel.</td></tr>
+              <tr><td class="chu-dam">Màu</td><td>Bấm ▼ để chọn màu của mã, giúp phân biệt trên 3D và sơ đồ.</td></tr>
+              <tr><td class="chu-dam">Tổng SP</td><td>Tổng số sản phẩm cần xếp.</td></tr>
+              <tr><td class="chu-dam">SP/Thùng</td><td>Số sản phẩm trong một thùng.</td></tr>
+              <tr><td class="chu-dam">Số T.</td><td>Số thùng. Phần mềm tự tính = Tổng SP ÷ SP/Thùng, làm tròn lên. Có thể gõ số khác nếu thực tế khác, nhưng không được ít hơn số thùng cần để chứa hết sản phẩm.</td></tr>
+              <tr><td class="chu-dam">Kg/T</td><td>Khối lượng một thùng (kg).</td></tr>
+              <tr><td class="chu-dam">L × W × H</td><td>Dài × rộng × cao của thùng (cm).</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Bấm <strong>+ Thêm loại hàng mới</strong> để thêm dòng, nút <strong>X</strong> đỏ để xóa dòng.</p>
+        <div class="luu-y ghi-chu"><span aria-hidden="true">ℹ️</span>
+          <p>Đã tính và xếp rồi mà sửa bảng nhập, phần mềm sẽ hỏi trước khi tính lại toàn bộ, vì tính lại sẽ mất phần đã xếp bằng tay. Muốn thêm hàng mà giữ nguyên phần đã xếp, dùng <a href="#hang-bo-sung">Hàng bổ sung, dự kiến</a>.</p>
+        </div>
+      </article>
+
+      <article class="cn" id="xe-mau">
+        <div class="cn-dau"><h4>Xe mẫu và thùng xe tự chọn</h4></div>
+        <p><strong>Xe mẫu có sẵn.</strong> Phần mềm có 4 container mẫu để dùng ngay. Thông số là kích thước lòng trong:</p>
+        <div class="cuon-ngang">
+          <table class="bang">
+            <thead><tr><th scope="col">Xe mẫu</th><th scope="col" class="so">Dài (cm)</th><th scope="col" class="so">Rộng (cm)</th><th scope="col" class="so">Cao (cm)</th><th scope="col" class="so">Tải tối đa</th></tr></thead>
+            <tbody>
+              <tr><td class="chu-dam">20ft Dry</td><td class="so">589</td><td class="so">235</td><td class="so">239</td><td class="so">21.700 kg</td></tr>
+              <tr><td class="chu-dam">20ft High Cube</td><td class="so">589</td><td class="so">235</td><td class="so">269</td><td class="so">21.700 kg</td></tr>
+              <tr><td class="chu-dam">40ft Dry</td><td class="so">1.203</td><td class="so">235</td><td class="so">239</td><td class="so">26.500 kg</td></tr>
+              <tr><td class="chu-dam">40ft High Cube</td><td class="so">1.203</td><td class="so">235</td><td class="so">269</td><td class="so">26.500 kg</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="luu-y canh-bao"><span aria-hidden="true">⚠️</span>
+          <div>
+            <p><strong>Thông số xe mẫu chỉ mang tính tương đối</strong>, không chính xác tới từng mm so với container thật.</p>
+            <p>Container thật chênh nhau theo hãng tàu, năm đóng và loại vỏ, nên lòng trong có thể lệch vài cm so với xe mẫu. Với lô hàng xếp sát, hãy đo lòng trong của xe thật rồi nhập bằng thùng xe tự chọn.</p>
+          </div>
+        </div>
+
+        <p style="margin-top:20px"><strong>Thùng xe tự chọn: xếp theo đúng xe thật của bạn.</strong> Dùng cho container đã đo thực tế, xe tải thùng kín, xe mui bạt hay bất kỳ thùng xe nào.</p>
+        <ol>
+          <li>Bấm <strong>+ Thêm thùng xe tự chọn</strong>, ngay dưới mục chọn xe.</li>
+          <li>Nhập tên xe (ví dụ <em>Xe tải 8 tấn</em>), dài, rộng, cao lòng trong (cm) và tải tối đa (kg).</li>
+          <li>Bấm <strong>Lưu xe</strong>. Xe mới hiện trong danh sách để chọn như xe mẫu.</li>
+        </ol>
+        <figure class="anh">
+          <a class="mo-anh" href="anh/xe-tu-chon.webp">
+            <img src="anh/xe-tu-chon.webp" width="1272" height="235" loading="lazy" decoding="async"
+              alt="Hộp tạo thùng xe tự chọn: tên Xe tải 8 tấn, dài 950, rộng 235, cao 240 cm, tải tối đa 8000 kg, nút Lưu xe và Hủy.">
+          </a>
+          <figcaption>Ví dụ xe tải 8 tấn: lòng trong 950 × 235 × 240 cm, tải 8.000 kg.</figcaption>
+        </figure>
+        <p>Phạm vi cho phép: dài 50–1.850 cm, rộng 50–260 cm, cao 50–320 cm, tải 1–60.000 kg.</p>
+        <div class="luu-y meo"><span aria-hidden="true">💡</span>
+          <p>Xe tự chọn chỉ được giữ lại khi bạn <strong>lưu phiên ra file</strong> (<span class="ky-hieu">.acont3d</span>). Muốn bỏ một xe, chọn xe đó rồi bấm <strong>Xóa xe đang chọn</strong>.</p>
+        </div>
+        <div class="luu-y ghi-chu"><span aria-hidden="true">📐</span>
+          <p><strong>Cục gù ở đầu xe.</strong> 4 container mẫu có tính 2 cục gù 12 × 12 × 8 cm ở hai góc trên của vách đầu xe (2 khối nhỏ màu cam trên khung 3D), và phần mềm tự né chúng khi xếp. Thùng xe tự chọn không có cục gù: nếu bạn nhập một container thật bằng thùng xe tự chọn, hãy tự chừa chỗ cho 2 góc này.</p>
+        </div>
+      </article>
+
+      <article class="cn" id="hang-bo-sung">
+        <div class="cn-dau"><h4>Hàng bổ sung, dự kiến</h4></div>
+        <p>Khi đã tính và xếp mà có thêm hàng phát sinh, bấm <strong>+ Thêm hàng bổ sung, dự kiến</strong>, nhập dòng hàng rồi áp dụng. Hàng mới được đặt lên bãi thành đợt <span class="ky-hieu">B1</span>, <span class="ky-hieu">B2</span>…; hàng đã xếp trong xe và ma trận đã tính giữ nguyên. Không cần đợt nào nữa thì xóa đợt đó.</p>
+        <p>Chỉ thêm hoặc xóa được khi đang xếp thủ công và không cầm hàng trên chuột.</p>
+      </article>
+
+      <!-- ---------- Nhóm B ---------- -->
+      <div class="nhom" id="nhom-b"><span class="nhom-chu">B</span><h3>Xếp nhanh từ bãi vào xe</h3></div>
+      <p class="nhom-mo-ta">Dùng trên khối hàng ngoài bãi: chuột phải lên khối, chọn chức năng, rồi chọn nghiệm. Mỗi lệnh đưa nhiều vách vào xe cùng lúc.</p>
+
+      <article class="cn">
+        <div class="cn-dau"><span class="cn-so">1</span><h4>Xếp hết hàng vào xe</h4><span class="nhan-vt vt-bai">Bãi</span></div>
+        <p>Menu con liệt kê các nghiệm của mã: tên nghiệm, số cột mỗi vách và khe còn dư (xem menu ở <a href="#bat-dau">Bước 3</a>). Chọn một nghiệm là toàn bộ thùng của mã vào xe theo đúng cách xếp đó.</p>
+        <div class="vi-du">
+          <p><strong>Ví dụ:</strong> Nồi cơm điện có thùng 60 × 40 × 40 cm. Nghiệm <span class="ky-hieu">Thuần dọc • 5 cột/vách</span> đặt 5 thùng quay bề rộng 40 cm theo bề ngang xe: 5 × 40 = 200 cm trên 235 cm, còn khe 35 cm.</p>
+        </div>
+        <figure class="anh">
+          <a class="mo-anh" href="anh/xep-chuc-nang-1.webp">
+            <img src="anh/xep-chuc-nang-1.webp" width="2343" height="1284" loading="lazy" decoding="async"
+              alt="Sau chức năng 1: khối đỏ 200 thùng Nồi cơm điện nằm ở đầu container; bảng trạng thái báo đã xếp 200 thùng theo nghiệm Thuần dọc, hở ngang 35 cm.">
+          </a>
+          <figcaption>Kết quả: 200 thùng Nồi cơm điện vào xe, bảng trạng thái báo hở ngang 35 cm. Chức năng 17 bên dưới thu khe này còn 15 cm.</figcaption>
+        </figure>
+      </article>
+
+      <article class="cn co-anh">
+        <div>
+          <div class="cn-dau"><span class="cn-so">16</span><h4>Xếp mã kết nối</h4><span class="nhan-vt vt-bai">Bãi</span></div>
+          <p>Ghép hai mã chung một vách cho kín bề ngang xe.</p>
+          <ol>
+            <li>Rê chuột vào mục <strong>16. Xếp mã kết nối</strong>.</li>
+            <li>Chọn mã ghép cặp, rồi chọn một nghiệm kết nối.</li>
+            <li>Chọn số vách: <strong>Xếp N vách</strong>. Dòng “+ M vách phụ” là các vách riêng của một mã, xếp kèm để dùng hết hàng còn lại.</li>
+          </ol>
+          <div class="vi-du">
+            <p><strong>Ví dụ:</strong> <span class="ky-hieu">2L2 + 3L3 • khe 0.0 cm</span> nghĩa là 2 thùng Quạt điện (mã 2) và 3 thùng Ấm siêu tốc (mã 3) ghép kín đúng 235 cm. Chọn <em>Xếp 5 vách (+ 8 vách phụ)</em>: phần mềm đưa vào 34 cột, gồm 50 thùng mã 2 và 144 thùng mã 3, đặc ruột phẳng mặt.</p>
+          </div>
+        </div>
+        <figure class="anh" style="max-width:525px">
+          <a class="mo-anh" href="anh/menu-ket-noi.webp">
+            <img src="anh/menu-ket-noi.webp" width="788" height="945" loading="lazy" decoding="async"
+              alt="Menu 16: chọn cặp SKU2 với SKU3, danh sách 7 nghiệm kết nối kèm khe và số vách tối đa, và các nút Xếp 1 tới 5 vách kèm vách phụ.">
+          </a>
+          <figcaption>Mục 16: chọn cặp mã → nghiệm kết nối → số vách.</figcaption>
+        </figure>
+      </article>
+
+      <article class="cn co-anh" id="cuu-vach">
+        <div>
+          <div class="cn-dau"><span class="cn-so">17</span><h4>Cứu vách 1 mã</h4><span class="nhan-vt vt-bai">Bãi</span></div>
+          <p>Dùng khi một mã không có cách xếp kín, hoặc khe quá lớn. Phần mềm lấy các nghiệm trong <strong>nghiên cứu mảng</strong>: chừa khe bên hông 10–20 cm mà hàng vẫn tựa chắc vào vách. Rê vào nghiệm, rồi chọn số vách cần xếp.</p>
+          <div class="vi-du">
+            <p><strong>Ví dụ:</strong> với Nồi cơm điện, <span class="ky-hieu">D+4R • khe 15.0 cm • 5 cột/vách</span> là 1 thùng quay chiều dài (60 cm) cộng 4 thùng quay chiều rộng (4 × 40 cm) = 220 cm. Khe chỉ còn 15 cm thay vì 35 cm như Thuần dọc.</p>
+            <p>Chọn <em>Xếp 8 vách</em> là đủ 200 thùng.</p>
+          </div>
+        </div>
+        <figure class="anh" style="max-width:496px">
+          <a class="mo-anh" href="anh/menu-cuu-vach.webp">
+            <img src="anh/menu-cuu-vach.webp" width="744" height="1038" loading="lazy" decoding="async"
+              alt="Menu 17 Cứu vách 1 mã của Nồi cơm điện: hai nghiệm D+4R và 3D+R khe 15 cm, cùng các nút Xếp 1 tới 8 vách; nút Xếp 8 vách đang được chọn.">
+          </a>
+          <figcaption>Mục 17: 2 nghiệm cứu vách cho Nồi cơm điện, mỗi nghiệm cho chọn 1–8 vách.</figcaption>
+        </figure>
+        <figure class="anh ca-hang">
+          <a class="mo-anh" href="anh/xep-cuu-vach.webp">
+            <img src="anh/xep-cuu-vach.webp" width="2343" height="1284" loading="lazy" decoding="async"
+              alt="Cận cảnh khối đỏ Nồi cơm điện xếp theo D+4R ở đầu container; bảng trạng thái báo đã cứu 8 vách SKU1 theo nghiệm D+4R, 200 thùng, còn 0 thùng ngoài bãi.">
+          </a>
+          <figcaption>Kết quả: “Đã cứu 8 vách SKU1 theo nghiệm D+4R (200 thùng); còn 0 thùng ngoài bãi.” Cột thùng quay chiều dài ngắn hơn 4 cột bên cạnh, nên cuối khối còn một khoảng trống bên phải (sơ đồ ở Bước 4 ghi “Khe 160.0 cm”); có thể lấp chỗ này bằng hàng mã khác.</figcaption>
+        </figure>
+      </article>
+
+      <div class="luoi-cn">
+        <article class="cn">
+          <div class="cn-dau"><span class="cn-so">18</span><h4>Cứu vách 2 mã</h4><span class="nhan-vt vt-bai">Bãi</span></div>
+          <p>Giống 17 nhưng ghép hai mã chung một vách, dùng các cặp kết nối trong nghiên cứu mảng (khe 10–20 cm).</p>
+        </article>
+        <article class="cn">
+          <div class="cn-dau"><span class="cn-so">2</span><h4>Tính chiều cao mục tiêu mới</h4><span class="nhan-vt vt-bai">Bãi</span></div>
+          <p>Sau khi đã xếp một phần, tính lại chiều cao mục tiêu từ hàng còn ngoài bãi và phần sàn xe còn trống, rồi dựng lại toàn bộ hàng ngoài bãi theo chiều cao mới. Chọn <strong>Làm tròn số lớp lên cao</strong> hoặc <strong>xuống thấp</strong>.</p>
+        </article>
+      </div>
+
+      <!-- ---------- Nhóm C ---------- -->
+      <div class="nhom" id="nhom-c"><span class="nhom-chu">C</span><h3>Cầm, cắt, xoay bằng tay</h3></div>
+      <p class="nhom-mo-ta">Dùng để sửa từng chỗ: dời một cột, đổi hướng thùng, cắt bớt lớp cho vừa khe.</p>
+
+      <article class="cn co-anh">
+        <div>
+          <div class="cn-dau"><span class="cn-so">5</span><h4>Chọn cột</h4><span class="nhan-vt vt-bai">Bãi</span><span class="nhan-vt vt-xe">Xe</span></div>
+          <p>Cầm một cột lên chuột để đặt lại chỗ khác, trong xe hay ngoài bãi.</p>
+          <ul>
+            <li>Di chuột để đưa cột tới chỗ mới.</li>
+            <li>Lăn chuột về phía mình để nâng 10 cm, đẩy ra để hạ 10 cm.</li>
+            <li>Bấm chuột trái để thả. Phần mềm kiểm tra rồi mới nhận.</li>
+            <li>Bấm <kbd>Esc</kbd> để hủy: cột trở về chỗ cũ.</li>
+          </ul>
+        </div>
+        <figure class="anh">
+          <a class="mo-anh" href="anh/cam-hang.webp">
+            <img src="anh/cam-hang.webp" width="2343" height="1284" loading="lazy" decoding="async"
+              alt="Đang cầm một cột 6 thùng Ấm siêu tốc lơ lửng trên khung 3D; bảng trạng thái ghi đang cầm cột MC89 và nhắc lăn chuột để nâng hạ, chuột trái để thả.">
+          </a>
+          <figcaption>Đang cầm cột MC89 (6 thùng). Bảng trạng thái nhắc cách nâng, hạ và thả.</figcaption>
+        </figure>
+      </article>
+
+      <article class="cn co-anh">
+        <div>
+          <div class="cn-dau"><span class="cn-so">4</span><h4>Xoay thùng</h4><span class="nhan-vt vt-bai">Bãi</span><span class="nhan-vt vt-xe">Xe</span></div>
+          <ul>
+            <li><strong>1. Ngang</strong> / <strong>2. Dọc</strong>: xoay cột theo chiều ngang hoặc chiều dọc xe; hàng chồng gọn phía trên được xoay theo.</li>
+            <li><strong>3. Thế đặc thùng</strong>: dựng thùng đứng theo chiều cao H (mặc định), chiều dài L hoặc chiều rộng W.</li>
+          </ul>
+        </div>
+        <figure class="anh" style="max-width:805px">
+          <a class="mo-anh" href="anh/menu-xoay.webp">
+            <img src="anh/menu-xoay.webp" width="1208" height="900" loading="lazy" decoding="async"
+              alt="Menu chuột phải trên cột trong xe, mục 4 Xoay thùng mở ra 3 lựa chọn: Ngang, Dọc và Thế đặc thùng.">
+          </a>
+          <figcaption>Mục 4: Ngang, Dọc hoặc Thế đặc thùng.</figcaption>
+        </figure>
+      </article>
+
+      <div class="luoi-cn">
+        <article class="cn">
+          <div class="cn-dau"><span class="cn-so">6</span><h4>Chọn nguyên khối (IDM Block)</h4><span class="nhan-vt vt-bai">Bãi</span><span class="nhan-vt vt-xe">Xe</span></div>
+          <p>Như chức năng 5, nhưng cầm cả khối cùng một cách xếp để dời đi một lần.</p>
+        </article>
+        <article class="cn">
+          <div class="cn-dau"><span class="cn-so">3</span><h4>Cắt lớp</h4><span class="nhan-vt vt-bai">Bãi</span><span class="nhan-vt vt-xe">Xe</span></div>
+          <ul>
+            <li><strong>1. Cắt lớp từ trên xuống</strong>: chọn số lớp trên cùng cần cắt khỏi cột.</li>
+            <li><strong>2. Cắt 1 lớp toàn khối</strong>: cắt lớp cao nhất của cả khối.</li>
+          </ul>
+          <p>Phần cắt ra dính theo chuột để bạn đặt chỗ khác.</p>
+        </article>
+      </div>
+
+      <!-- ---------- Nhóm D ---------- -->
+      <div class="nhom" id="nhom-d"><span class="nhom-chu">D</span><h3>Ép sát, bỏ khe</h3></div>
+      <p class="nhom-mo-ta">Đẩy hàng trong xe sát vào vách để dồn khe về một phía, chừa chỗ trọn vẹn cho hàng khác.</p>
+
+      <article class="cn co-anh">
+        <div>
+          <div class="cn-dau"><span class="cn-so">7</span><h4>Ép vách ngang</h4><span class="nhan-vt vt-xe">Xe</span></div>
+          <p>Đẩy hàng sát vách trái hoặc vách phải.</p>
+          <ul>
+            <li><strong>Nguyên khối IDM</strong>: đẩy cả khối.</li>
+            <li><strong>Chỉ cột này</strong>: đẩy riêng cột bạn vừa bấm.</li>
+          </ul>
+          <div class="cn-dau" style="margin-top:22px"><span class="cn-so">8</span><h4>Ép vách dọc</h4><span class="nhan-vt vt-xe">Xe</span></div>
+          <p>Đẩy hàng sát về <strong>đầu xe</strong> hoặc <strong>đuôi xe</strong> để bỏ khe theo chiều dài; cũng chọn được nguyên khối IDM hoặc chỉ cột này.</p>
+        </div>
+        <figure class="anh" style="max-width:805px">
+          <a class="mo-anh" href="anh/menu-xe.webp">
+            <img src="anh/menu-xe.webp" width="1208" height="900" loading="lazy" decoding="async"
+              alt="Menu chuột phải trên khối Quạt điện trong xe, mục 7 Ép vách ngang mở ra 4 lựa chọn: Trái hoặc Phải nguyên khối IDM, Trái hoặc Phải chỉ cột này.">
+          </a>
+          <figcaption>Mục 7 trên hàng trong xe: Trái / Phải, nguyên khối hoặc chỉ cột này.</figcaption>
+        </figure>
+      </article>
+
+      <!-- ---------- Nhóm E ---------- -->
+      <div class="nhom" id="nhom-e"><span class="nhom-chu">E</span><h3>Thêm, bớt lớp</h3></div>
+      <p class="nhom-mo-ta">Tận dụng chiều cao xe: chồng thêm hàng lên cột thấp, hoặc hạ khối cao để dồn ra vách mới.</p>
+
+      <article class="cn co-anh">
+        <div>
+          <div class="cn-dau"><span class="cn-so">15</span><h4>Tăng lớp hàng mã khác</h4><span class="nhan-vt vt-xe">Xe</span></div>
+          <p>Chồng thùng của mã khác lên cột trong xe, khi đáy thùng mã đó vừa với cột. Chọn mã, rồi chọn số lớp. Menu chỉ hiện mức còn đủ hàng ngoài bãi và không vượt nóc xe.</p>
+          <div class="vi-du">
+            <p><strong>Ví dụ:</strong> chồng Ấm siêu tốc (45 × 30 cm) lên cột Lò vi sóng (58 × 39 cm): chọn Tăng 1, 2 hoặc 3 lớp.</p>
+          </div>
+        </div>
+        <figure class="anh" style="max-width:640px">
+          <a class="mo-anh" href="anh/menu-15.webp">
+            <img src="anh/menu-15.webp" width="960" height="900" loading="lazy" decoding="async"
+              alt="Menu 15 trên cột Lò vi sóng: chọn SKU3 Ấm siêu tốc 45×30×30 rồi chọn Tăng 1 lớp, Tăng 2 lớp hoặc Tăng 3 lớp.">
+          </a>
+          <figcaption>Mục 15: chọn mã chồng lên → chọn số lớp.</figcaption>
+        </figure>
+      </article>
+
+      <div class="luoi-cn">
+        <article class="cn">
+          <div class="cn-dau"><span class="cn-so">14</span><h4>Tăng lớp hàng</h4><span class="nhan-vt vt-xe">Xe</span></div>
+          <p>Chồng thêm 1 hoặc 2 lớp cùng mã lên cột trong xe, lấy thùng từ bãi. Ví dụ: “Đã tăng 2 lớp cho cột MC41: lấy 2 thùng từ bãi.”</p>
+        </article>
+        <article class="cn">
+          <div class="cn-dau"><span class="cn-so">9</span><span class="cn-so">10</span><h4>Tăng / giảm 1 lớp toàn khối</h4><span class="nhan-vt vt-bai">Bãi</span><span class="nhan-vt vt-xe">Xe</span></div>
+          <p>Thêm hoặc bớt một lớp cho mọi cột của khối cùng lúc.</p>
+        </article>
+        <article class="cn">
+          <div class="cn-dau"><span class="cn-so">19</span><h4>Tăng lớp tạo vách tối ưu</h4><span class="nhan-vt vt-xe">Xe</span></div>
+          <p>Dỡ vách cuối còn lẻ, đem số thùng đó chồng thêm lớp lên các cột còn lại, để khối phẳng mặt và ngắn lại.</p>
+        </article>
+        <article class="cn">
+          <div class="cn-dau"><span class="cn-so">20</span><h4>Giảm lớp tạo vách tối ưu</h4><span class="nhan-vt vt-xe">Xe</span></div>
+          <p>Ngược với 19: bớt lớp trên cùng để dựng thêm một vách mới hoặc bù đầy vách cuối, để khối thấp xuống.</p>
+        </article>
+      </div>
+      <div class="luu-y ghi-chu"><span aria-hidden="true">ℹ️</span>
+        <p>19 và 20 chỉ dùng cho khối nghiệm thuần trong xe, không dùng cho cột rời hay khối kết nối.</p>
+      </div>
+
+      <!-- ---------- Nhóm F ---------- -->
+      <div class="nhom" id="nhom-f"><span class="nhom-chu">F</span><h3>Đổi cách xếp</h3></div>
+      <p class="nhom-mo-ta">Thử phương án khác mà không phải tính lại từ đầu.</p>
+
+      <div class="luoi-cn">
+        <article class="cn">
+          <div class="cn-dau"><span class="cn-so">11</span><h4>Đổi chiều hàng</h4><span class="nhan-vt vt-xe">Xe</span></div>
+          <p>Đảo chiều mẫu xếp của các vách, ví dụ phần thùng quay dọc chuyển sang phía bên kia, để khối khớp với hàng bên cạnh.</p>
+        </article>
+        <article class="cn">
+          <div class="cn-dau"><span class="cn-so">12</span><h4>Đổi logic xếp nghiệm thuần</h4><span class="nhan-vt vt-xe">Xe</span></div>
+          <p>Đổi khối đã xếp sang một nghiệm thuần khác của cùng mã ngay trong xe, không phải đưa ra bãi.</p>
+        </article>
+        <article class="cn">
+          <div class="cn-dau"><span class="cn-so">13</span><h4>Đưa toàn khối ra bãi</h4><span class="nhan-vt vt-bai">Bãi</span><span class="nhan-vt vt-xe">Xe</span></div>
+          <p>Trả hàng về bãi để xếp lại: <strong>1. Đưa toàn bộ mã ra bãi</strong>, hoặc <strong>2. Đưa toàn khối ra bãi theo cụm</strong>. Bấm trên bãi thì mục này dựng lại bãi của mã như lúc mới tính.</p>
+        </article>
+      </div>
+
+      <!-- ---------- Nhóm G ---------- -->
+      <div class="nhom" id="nhom-g"><span class="nhom-chu">G</span><h3>Kiểm tra và xuất kết quả</h3></div>
+      <p class="nhom-mo-ta">Phần mềm tự kiểm sau mỗi thao tác; các bảng và sơ đồ giúp bạn rà lại trước khi giao cho người đóng hàng.</p>
+
+      <article class="cn co-anh">
+        <div>
+          <div class="cn-dau"><h4>Tự kiểm tra sau mỗi thao tác</h4></div>
+          <p>Sau mỗi lần xếp, cầm thả, ép vách, tăng giảm lớp…, phần mềm kiểm tra:</p>
+          <ul>
+            <li>Đủ số thùng: không mất, không sinh thùng.</li>
+            <li>Nằm gọn trong lòng xe và né cục gù.</li>
+            <li>Không có hai thùng chồng lấn nhau.</li>
+            <li>Có mặt đỡ đủ chắc, không thùng nào lơ lửng.</li>
+            <li>Khối hàng đúng cấu trúc.</li>
+          </ul>
+          <p>Thao tác không đạt thì bị hủy và hàng trở về như trước. Ngoài bãi, hàng lơ lửng tự hạ xuống và tháp hàng không cao quá xe.</p>
+        </div>
+        <figure class="anh" style="max-width:402px">
+          <a class="mo-anh" href="anh/bang-trang-thai.webp">
+            <img src="anh/bang-trang-thai.webp" width="603" height="400" loading="lazy" decoding="async"
+              alt="Bảng trạng thái: trong xe 556 thùng, ngoài bãi 14 thùng, đang cầm 0 thùng, khối lượng 5.132 trên 26.500 kg, chiều cao mục tiêu 161,8 cm, kiểm đếm đủ, không mất, không sinh thùng.">
+          </a>
+          <figcaption>Bảng trạng thái: “Kiểm đếm: ĐỦ — không mất, không sinh thùng.”</figcaption>
+        </figure>
+      </article>
+
+      <article class="cn">
+        <div class="cn-dau"><h4>Bảng thống kê</h4></div>
+        <p>Tổng sản phẩm, số thùng, khối lượng và thể tích của từng mã và cả lô. Ô <strong>Ẩn</strong> tạm ẩn mã đó trên 3D cho dễ nhìn; hàng ẩn vẫn được tính trong số liệu.</p>
+        <figure class="anh">
+          <a class="mo-anh" href="anh/bang-thong-ke.webp">
+            <img src="anh/bang-thong-ke.webp" width="1260" height="316" loading="lazy" decoding="async"
+              alt="Bảng thống kê chi tiết số lượng, khối lượng và thể tích của 4 mã hàng; tổng cộng 1.640 sản phẩm, 570 thùng, 5.235 kg, 45,73 m³.">
+          </a>
+          <figcaption>Lô mẫu: 1.640 sản phẩm, 570 thùng, 5.235 kg, 45,73 m³.</figcaption>
+        </figure>
+      </article>
+
+      <article class="cn">
+        <div class="cn-dau"><h4>Bảng nghiệm văn bản và nghiên cứu mảng</h4></div>
+        <p>Liệt kê mọi nghiệm đã tính: nghiệm thuần, nghiệm kết nối, đường ma trận, chiều cao mục tiêu, và phần nghiên cứu mảng dùng cho cứu vách. Có ô lọc (ví dụ <span class="ky-hieu">SKU1+2</span>), nút <strong>Sao chép</strong> và <strong>Lưu TXT</strong>.</p>
+        <div class="hai-anh">
+          <figure class="anh">
+            <a class="mo-anh" href="anh/bang-nghiem.webp">
+              <img src="anh/bang-nghiem.webp" width="1260" height="960" loading="lazy" decoding="async"
+                alt="Bảng nghiệm văn bản: 4 SKU hợp lệ, 6 nghiệm thuần, 48 nghiệm kết nối, 30 đường ma trận; phần quy ước và chiều cao mục tiêu dạng mặt nước 161,75 cm.">
+            </a>
+            <figcaption>Lô mẫu có 6 nghiệm thuần, 48 nghiệm kết nối, 30 đường ma trận.</figcaption>
+          </figure>
+          <figure class="anh">
+            <a class="mo-anh" href="anh/nghien-cuu-mang.webp">
+              <img src="anh/nghien-cuu-mang.webp" width="1260" height="740" loading="lazy" decoding="async"
+                alt="Phần nghiên cứu mảng: 2 nghiệm thuần và 46 nghiệm kết nối khe hở 10 đến 20 cm; Nồi cơm điện có L+4W và 3L+W, hở 15 cm.">
+            </a>
+            <figcaption>Nghiên cứu mảng: Nồi cơm điện có L+4W và 3L+W, hở 15 cm.</figcaption>
+          </figure>
+        </div>
+        <div class="vi-du">
+          <p><strong>Đọc ký hiệu</strong></p>
+          <p><span class="ky-hieu">L</span>, <span class="ky-hieu">W</span> (trong cứu vách là <span class="ky-hieu">D</span>, <span class="ky-hieu">R</span>): thùng quay chiều dài hay chiều rộng theo bề ngang xe. <span class="ky-hieu">2L+3W</span> là 2 thùng quay chiều dài và 3 thùng quay chiều rộng trong một vách.</p>
+          <p><span class="ky-hieu">2L2 + 3L3</span>: 2 thùng mã 2 và 3 thùng mã 3 ghép chung một vách.</p>
+          <p><span class="ky-hieu">khe … cm</span>: bề ngang xe còn dư của một vách. <span class="ky-hieu">… cột/vách</span>: số cột trong một vách. <span class="ky-hieu">KĐ/KT</span>: khóa đuôi / khóa trong.</p>
+        </div>
+      </article>
+
+      <article class="cn" id="xuat">
+        <div class="cn-dau"><h4>Xuất sơ đồ 2D và Excel</h4></div>
+        <ul>
+          <li><strong>File → Xuất file ảnh (.png)</strong>: xem trước sơ đồ, chọn cách tô màu số lớp, rồi bấm <strong>Lưu file ảnh</strong>. Trong khung xem trước, giữ <kbd>Ctrl</kbd> và lăn chuột, hoặc kéo, để xem chi tiết.</li>
+          <li><strong>File → Xuất file Excel (.xlsx)</strong>: bảng kê kèm sơ đồ; vùng in đặt sẵn vừa một trang A4.</li>
+          <li>Nếu còn hàng ngoài bãi, phần mềm hỏi lại trước khi xuất.</li>
+        </ul>
+        <p>Trên sơ đồ (<a href="#so-do-mau">xem mẫu ở Bước 4</a>): số trong mỗi ô là số lớp của cột; thước hai bên ghi độ sâu từng hàng (cm); ô hồng ghi “Khe … cm” là chỗ còn trống; bảng tổng kết cuối trang ghi tổng chiều dài, số kiện, khối lượng, thể tích và hở an toàn ở cửa.</p>
+        <div class="hai-anh">
+          <figure class="anh" style="max-width:536px">
+            <a class="mo-anh" href="anh/hop-hoi-xuat.webp">
+              <img src="anh/hop-hoi-xuat.webp" width="804" height="486" loading="lazy" decoding="async"
+                alt="Hộp xác nhận: hiện vẫn còn 14 thùng hàng ngoài bãi chưa xếp vào xe, hỏi có muốn tiếp tục xem trước và xuất ảnh sơ đồ không, với nút Hủy và OK.">
+            </a>
+            <figcaption>Còn hàng ngoài bãi: phần mềm hỏi trước khi xuất.</figcaption>
+          </figure>
+          <figure class="anh" style="max-width:520px">
+            <a class="mo-anh" href="anh/xem-truoc-2d.webp">
+              <img src="anh/xem-truoc-2d.webp" width="780" height="1308" loading="lazy" decoding="async"
+                alt="Cửa sổ Xem trước sơ đồ container 2D, chọn chế độ số lớp tự động phối màu hoặc giữ màu cây bút, với nút Hủy và Lưu file ảnh.">
+            </a>
+            <figcaption>Xem trước sơ đồ, chọn cách tô màu số lớp rồi lưu.</figcaption>
+          </figure>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===================== THANH MENU ===================== -->
+  <section class="muc nen-phu" id="thanh-menu">
+    <div class="khung">
+      <div class="muc-dau">
+        <span class="kicker">Thanh menu</span>
+        <h2>Setting, File và Edit</h2>
+        <p>Ba nút trên cùng của khung bên trái: Setting ở góc trái, File và Edit ở góc phải.</p>
+      </div>
+      <div class="ba-anh">
+        <figure class="anh" style="max-width:320px">
+          <a class="mo-anh" href="anh/menu-setting.webp">
+            <img src="anh/menu-setting.webp" width="480" height="217" loading="lazy" decoding="async"
+              alt="Menu Setting gồm Giới thiệu phần mềm, Cài đặt ngôn ngữ và Cài đặt thông số thùng.">
+          </a>
+          <figcaption><strong>Setting</strong>: giới thiệu, ngôn ngữ, thông số thùng.</figcaption>
+        </figure>
+        <figure class="anh" style="max-width:330px">
+          <a class="mo-anh" href="anh/menu-file.webp">
+            <img src="anh/menu-file.webp" width="495" height="265" loading="lazy" decoding="async"
+              alt="Menu File gồm Lưu, Lưu thành .acont3d, Xuất file ảnh .png, Xuất file Excel .xlsx và Mở phiên đã lưu.">
+          </a>
+          <figcaption><strong>File</strong>: lưu, xuất, mở phiên.</figcaption>
+        </figure>
+        <figure class="anh" style="max-width:230px">
+          <a class="mo-anh" href="anh/menu-edit.webp">
+            <img src="anh/menu-edit.webp" width="345" height="138" loading="lazy" decoding="async"
+              alt="Menu Edit gồm 1. Làm mới và 2. Tạo trang mới.">
+          </a>
+          <figcaption><strong>Edit</strong>: làm mới, tạo trang mới.</figcaption>
+        </figure>
+      </div>
+
+      <div class="luoi-cn" style="margin-top:28px">
+        <article class="cn">
+          <div class="cn-dau"><h4>File: lưu và mở phiên</h4></div>
+          <ul>
+            <li><strong>Lưu thành…</strong>: lưu phiên ra file <span class="ky-hieu">.acont3d</span>, gồm bảng hàng, xe tự chọn và toàn bộ cách xếp. <strong>Lưu</strong>: lưu lại phiên đang làm.</li>
+            <li><strong>Mở phiên đã lưu</strong>: mở lại đúng như lúc lưu, không phải tính lại.</li>
+            <li>File phiên có con dấu kiểm tra (SHA-256). File bị sửa ngoài phần mềm hoặc bị hỏng sẽ bị phát hiện khi mở.</li>
+            <li><strong>Xuất file ảnh</strong> và <strong>Xuất file Excel</strong>: xem <a href="#xuat">phần xuất kết quả</a>.</li>
+          </ul>
+        </article>
+        <article class="cn">
+          <div class="cn-dau"><h4>Edit</h4></div>
+          <ul>
+            <li><strong>1. Làm mới</strong>: bắt đầu phiên mới; phần mềm hỏi trước khi xóa phiên đang làm.</li>
+            <li><strong>2. Tạo trang mới</strong>: mở thêm một phiên trống ở trang khác, phiên đang làm giữ nguyên.</li>
+          </ul>
+          <div class="cn-dau" style="margin-top:18px"><h4>Setting</h4></div>
+          <ul>
+            <li><strong>Giới thiệu phần mềm</strong>: phiên bản, hướng dẫn sử dụng, điều khoản, quyền riêng tư, giấy phép, liên hệ / báo lỗi.</li>
+            <li><strong>Cài đặt ngôn ngữ</strong>: chọn 1 trong 16 ngôn ngữ giao diện.</li>
+            <li><strong>Cài đặt thông số thùng</strong>: kích thước tối thiểu của thùng khi tính.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="ba-anh" style="margin-top:28px">
+        <figure class="anh" style="max-width:412px">
+          <a class="mo-anh" href="anh/hop-gioi-thieu.webp">
+            <img src="anh/hop-gioi-thieu.webp" width="618" height="603" loading="lazy" decoding="async"
+              alt="Hộp Giới thiệu: Phần mềm xếp hàng Acont3d, phiên bản 1.0.0, phát hành 12/2026, với các mục Hướng dẫn sử dụng, Điều khoản sử dụng, Chính sách quyền riêng tư, Giấy phép mã nguồn mở và Liên hệ / Báo lỗi.">
+          </a>
+          <figcaption>Giới thiệu phần mềm: phiên bản 1.0.0, phát hành 12/2026.</figcaption>
+        </figure>
+        <figure class="anh" style="max-width:412px">
+          <a class="mo-anh" href="anh/hop-ngon-ngu.webp">
+            <img src="anh/hop-ngon-ngu.webp" width="618" height="819" loading="lazy" decoding="async"
+              alt="Hộp Cài đặt ngôn ngữ với danh sách 16 ngôn ngữ giao diện.">
+          </a>
+          <figcaption>Cài đặt ngôn ngữ: 16 ngôn ngữ.</figcaption>
+        </figure>
+        <figure class="anh" style="max-width:412px">
+          <a class="mo-anh" href="anh/hop-thong-so-thung.webp">
+            <img src="anh/hop-thong-so-thung.webp" width="618" height="422" loading="lazy" decoding="async"
+              alt="Hộp Cài đặt thông số thùng: chiều dài 15, chiều rộng 15, chiều cao 5 cm, cho phép từ 5 đến 500 cm, khuyến nghị dài và rộng từ 15 cm trở lên.">
+          </a>
+          <figcaption>Thông số thùng: mặc định 15 × 15 × 5 cm, cho phép 5–500 cm. Thùng quá nhỏ so với xe tạo rất nhiều cách xếp và có thể tính rất lâu.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TRA NHANH ===================== -->
+  <section class="muc" id="tra-nhanh">
+    <div class="khung">
+      <div class="muc-dau">
+        <span class="kicker">Tra nhanh</span>
+        <h2>20 chức năng chuột phải</h2>
+        <p>Mục nào làm mờ trong menu là không dùng được ở chỗ bạn vừa bấm.</p>
+      </div>
+      <div class="cuon-ngang">
+        <table class="bang tra-nhanh">
+          <thead><tr><th scope="col">Số</th><th scope="col">Chức năng</th><th scope="col">Dùng ở</th><th scope="col">Làm gì</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td class="chu-dam">Xếp hết hàng vào xe</td><td><span class="nhan-vt vt-bai">Bãi</span></td><td>Đưa cả mã vào xe theo nghiệm bạn chọn.</td></tr>
+            <tr><td>2</td><td class="chu-dam">Tính chiều cao mục tiêu mới</td><td><span class="nhan-vt vt-bai">Bãi</span></td><td>Tính lại chiều cao mục tiêu theo phần sàn còn trống, dựng lại hàng ngoài bãi.</td></tr>
+            <tr><td>3</td><td class="chu-dam">Cắt lớp</td><td><span class="nhan-vt vt-bai">Bãi</span> <span class="nhan-vt vt-xe">Xe</span></td><td>Cắt các lớp trên cùng của cột, hoặc 1 lớp của cả khối, rồi đặt chỗ khác.</td></tr>
+            <tr><td>4</td><td class="chu-dam">Xoay thùng</td><td><span class="nhan-vt vt-bai">Bãi</span> <span class="nhan-vt vt-xe">Xe</span></td><td>Xoay cột Ngang / Dọc, hoặc dựng thùng theo thế đặc (H, L, W).</td></tr>
+            <tr><td>5</td><td class="chu-dam">Chọn cột</td><td><span class="nhan-vt vt-bai">Bãi</span> <span class="nhan-vt vt-xe">Xe</span></td><td>Cầm một cột bằng chuột để đặt lại.</td></tr>
+            <tr><td>6</td><td class="chu-dam">Chọn nguyên khối (IDM Block)</td><td><span class="nhan-vt vt-bai">Bãi</span> <span class="nhan-vt vt-xe">Xe</span></td><td>Cầm cả khối để đặt lại.</td></tr>
+            <tr><td>7</td><td class="chu-dam">Ép vách ngang</td><td><span class="nhan-vt vt-xe">Xe</span></td><td>Đẩy khối hoặc cột sát vách trái / phải.</td></tr>
+            <tr><td>8</td><td class="chu-dam">Ép vách dọc</td><td><span class="nhan-vt vt-xe">Xe</span></td><td>Đẩy khối hoặc cột sát về đầu xe / đuôi xe.</td></tr>
+            <tr><td>9</td><td class="chu-dam">Tăng 1 lớp toàn khối</td><td><span class="nhan-vt vt-bai">Bãi</span> <span class="nhan-vt vt-xe">Xe</span></td><td>Thêm 1 lớp cho cả khối.</td></tr>
+            <tr><td>10</td><td class="chu-dam">Giảm 1 lớp toàn khối</td><td><span class="nhan-vt vt-bai">Bãi</span> <span class="nhan-vt vt-xe">Xe</span></td><td>Bớt 1 lớp của cả khối.</td></tr>
+            <tr><td>11</td><td class="chu-dam">Đổi chiều hàng</td><td><span class="nhan-vt vt-xe">Xe</span></td><td>Đảo chiều mẫu xếp của các vách.</td></tr>
+            <tr><td>12</td><td class="chu-dam">Đổi logic xếp nghiệm thuần</td><td><span class="nhan-vt vt-xe">Xe</span></td><td>Đổi khối sang nghiệm thuần khác của cùng mã.</td></tr>
+            <tr><td>13</td><td class="chu-dam">Đưa toàn khối ra bãi</td><td><span class="nhan-vt vt-bai">Bãi</span> <span class="nhan-vt vt-xe">Xe</span></td><td>Trả cả mã hoặc cả cụm khối ra bãi để xếp lại.</td></tr>
+            <tr><td>14</td><td class="chu-dam">Tăng lớp hàng</td><td><span class="nhan-vt vt-xe">Xe</span></td><td>Chồng thêm 1–2 lớp cùng mã lên cột, lấy thùng từ bãi.</td></tr>
+            <tr><td>15</td><td class="chu-dam">Tăng lớp hàng mã khác</td><td><span class="nhan-vt vt-xe">Xe</span></td><td>Chồng thùng mã khác (đáy vừa) lên cột.</td></tr>
+            <tr><td>16</td><td class="chu-dam">Xếp mã kết nối</td><td><span class="nhan-vt vt-bai">Bãi</span></td><td>Ghép 2 mã chung một vách và đưa vào xe.</td></tr>
+            <tr><td>17</td><td class="chu-dam">Cứu vách 1 mã</td><td><span class="nhan-vt vt-bai">Bãi</span></td><td>Xếp mã không có nghiệm kín bằng cách chừa khe 10–20 cm.</td></tr>
+            <tr><td>18</td><td class="chu-dam">Cứu vách 2 mã</td><td><span class="nhan-vt vt-bai">Bãi</span></td><td>Như 17 nhưng ghép 2 mã.</td></tr>
+            <tr><td>19</td><td class="chu-dam">Tăng lớp tạo vách tối ưu</td><td><span class="nhan-vt vt-xe">Xe</span></td><td>Dỡ vách lẻ cuối, chồng thêm lớp cho phẳng mặt (khối nghiệm thuần).</td></tr>
+            <tr><td>20</td><td class="chu-dam">Giảm lớp tạo vách tối ưu</td><td><span class="nhan-vt vt-xe">Xe</span></td><td>Bớt lớp trên để dựng thêm vách hoặc bù vách cuối (khối nghiệm thuần).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== HỎI ĐÁP ===================== -->
+  <section class="muc nen-phu" id="hoi-dap">
+    <div class="khung">
+      <div class="muc-dau">
+        <span class="kicker">Hỏi đáp</span>
+        <h2>Câu hỏi thường gặp</h2>
+      </div>
+      <details class="hoi">
+        <summary>Vì sao trên phần mềm xếp vừa mà xe thật lại không vừa?</summary>
+        <p>Xe mẫu chỉ là thông số tham khảo, xe thật có thể nhỏ hơn vài cm. Hãy đo lòng trong của xe thật và nhập bằng <a href="#xe-mau">thùng xe tự chọn</a>. Sơ đồ cũng chưa tính độ phồng của kiện hàng và khe xê dịch khi đóng thực tế, nên người đóng hàng cần chủ động trừ hao khoảng cách giữa các kiện và vách.</p>
+      </details>
+      <details class="hoi">
+        <summary>Phần mềm có tự cân bằng tải trọng không?</summary>
+        <p>Chưa. Phần mềm hỗ trợ tổ hợp xếp thủ công, chưa tự phân bổ trọng tâm. Bạn cần tự cân đối vị trí các kiện nặng để xe không lệch tâm hoặc quá tải trục.</p>
+      </details>
+      <details class="hoi">
+        <summary>Lỡ thao tác sai thì làm sao?</summary>
+        <p>Khi đang cầm hàng, bấm <kbd>Esc</kbd> để hủy, hàng trở về chỗ cũ. Thao tác không hợp lệ thì phần mềm tự hủy và trả hàng như trước. Muốn làm lại cả một mã, dùng chức năng 13. Đưa toàn khối ra bãi.</p>
+      </details>
+      <details class="hoi">
+        <summary>Vì sao có mục trong menu bị mờ?</summary>
+        <p>Mỗi chức năng chỉ dùng được ở một số chỗ. Ví dụ 1, 16, 17 chỉ dùng cho hàng ngoài bãi; 7, 8, 14 chỉ dùng cho hàng trong xe. Mục mờ là không dùng được ở chỗ bạn vừa bấm. Xem cột “Dùng ở” trong <a href="#tra-nhanh">bảng tra nhanh</a>.</p>
+      </details>
+      <details class="hoi">
+        <summary>Sửa bảng nhập sau khi đã xếp có mất phần đã xếp không?</summary>
+        <p>Có, nếu bạn áp dụng thay đổi: phần mềm phải tính lại toàn bộ nên sẽ hỏi trước, và bạn có thể chọn Hủy để giữ dữ liệu cũ. Muốn thêm hàng mà giữ phần đã xếp, dùng <a href="#hang-bo-sung">Hàng bổ sung, dự kiến</a>.</p>
+      </details>
+      <details class="hoi">
+        <summary>Lô nhiều mã tính lâu quá?</summary>
+        <p>Trong lúc tính có vòng tiến độ và nút Hủy; từ 30 mã trở lên phần mềm báo trước. Thùng rất nhỏ so với xe cũng làm tính lâu: kiểm tra Setting → Cài đặt thông số thùng.</p>
+      </details>
+      <details class="hoi">
+        <summary>Mở lại phiên đã lưu có phải tính lại không?</summary>
+        <p>Không. File <span class="ky-hieu">.acont3d</span> giữ nguyên bảng hàng, xe tự chọn và cách xếp. File có con dấu: nếu bị sửa ngoài phần mềm hoặc bị hỏng, phần mềm sẽ báo khi mở.</p>
+      </details>
+      <details class="hoi">
+        <summary>Xe tự chọn của tôi biến mất?</summary>
+        <p>Xe tự chọn chỉ được giữ khi bạn lưu phiên ra file. Hãy dùng File → Lưu thành… trước khi đóng phần mềm.</p>
+      </details>
+      <details class="hoi">
+        <summary>Gặp lỗi thì báo ở đâu?</summary>
+        <p>Gửi thư tới <a href="mailto:acont3d@gmail.com">acont3d@gmail.com</a>, hoặc dùng các nút ở <a href="#lien-he">mục Liên hệ</a> để mở sẵn thư báo lỗi có mẫu điền.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===================== LIÊN HỆ ===================== -->
+  <section class="muc" id="lien-he">
+    <div class="khung">
+      <div class="lien-he">
+        <div>
+          <span class="kicker">Liên hệ</span>
+          <h2>Liên hệ và báo lỗi</h2>
+          <p class="lien-he-dan">Gặp lỗi khi dùng phần mềm, cần hỗ trợ, hay muốn góp ý thêm chức năng? Hãy gửi thư tới địa chỉ Gmail của Acont3d:</p>
+          <p class="dia-chi-thu"><a href="mailto:acont3d@gmail.com">acont3d@gmail.com</a></p>
+          <div class="nut-hang">
+            <a class="nut nut-dac" data-thu="bao-loi" data-kieu="gmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=acont3d@gmail.com" target="_blank" rel="noopener">✉️ Báo lỗi qua Gmail</a>
+            <a class="nut nut-vien" data-thu="gop-y" data-kieu="gmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=acont3d@gmail.com" target="_blank" rel="noopener">💬 Gửi góp ý</a>
+            <button class="nut nut-vien" type="button" id="chep-thu">📋 Sao chép địa chỉ</button>
+            <span class="bao-chep" id="bao-chep" role="status" aria-live="polite"></span>
+          </div>
+          <p class="nho">Hai nút Gmail mở khung soạn thư mới trên trình duyệt, điền sẵn địa chỉ, tiêu đề và mẫu nội dung (cần đăng nhập Gmail). Muốn dùng ứng dụng thư trên máy như Outlook: <a data-thu="bao-loi" data-kieu="mailto" href="mailto:acont3d@gmail.com">mở thư báo lỗi bằng ứng dụng thư</a>.</p>
+        </div>
+        <div class="the lien-he-mau">
+          <h3>Thư báo lỗi nên có</h3>
+          <ol>
+            <li>Phiên bản phần mềm, xem ở <strong>Setting → Giới thiệu phần mềm</strong>.</li>
+            <li>Các bước bạn đã làm ngay trước khi lỗi xảy ra.</li>
+            <li>Câu thông báo trên bảng trạng thái hoặc hộp báo lỗi, nếu có.</li>
+            <li>Ảnh chụp màn hình lúc lỗi.</li>
+            <li>File phiên <span class="ky-hieu">.acont3d</span> nếu bạn đồng ý chia sẻ dữ liệu lô hàng: giúp tái hiện lỗi nhanh hơn.</li>
+          </ol>
+          <p class="nho">Mỗi thư nên báo một lỗi để dễ theo dõi.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="chan">
+  <div class="khung">
+    <div>
+      <p class="chan-thuong-hieu"><img src="anh/logo.svg" width="36" height="36" alt=""><strong>Acont3d</strong></p>
+      <p>Phần mềm xếp hàng vào container và xe tải, trực quan 3D.</p>
+      <p>Phiên bản 1.0.0 · Phát hành 12/2026</p>
+      <p>Windows 10 trở lên, nhân hiển thị Microsoft Edge WebView2.</p>
+    </div>
+    <div>
+      <p><strong>Liên hệ</strong></p>
+      <p>Tác giả: Nguyễn Thái An</p>
+      <p>Gmail: <a href="mailto:acont3d@gmail.com">acont3d@gmail.com</a></p>
+      <p><a href="#lien-he">Báo lỗi, góp ý →</a></p>
+    </div>
+    <div>
+      <p>Điều khoản sử dụng, chính sách quyền riêng tư và giấy phép mã nguồn mở: mở phần mềm, vào <strong>Setting → Giới thiệu phần mềm</strong>.</p>
+      <p>Ảnh minh họa chụp từ một lô hàng mẫu; số liệu lô của bạn sẽ khác.</p>
+      <p>© 2026 Acont3d · <a href="#noi-dung">Lên đầu trang ↑</a></p>
+    </div>
+  </div>
+</footer>
+
+<dialog id="phong-to" aria-label="Ảnh phóng to">
+  <div class="hop">
+    <button class="dong" type="button" aria-label="Đóng ảnh">×</button>
+    <img alt="">
+    <p></p>
+  </div>
+</dialog>
+
+<script>
+  /* Phóng to ảnh khi bấm; trình duyệt cũ không có <dialog> thì mở ảnh như liên kết thường */
+  (function () {
+    var hop = document.getElementById('phong-to');
+    if (!hop || typeof hop.showModal !== 'function') return;
+    var anh = hop.querySelector('img');
+    var chu = hop.querySelector('p');
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a.mo-anh');
+      if (!a) return;
+      e.preventDefault();
+      var img = a.querySelector('img');
+      var hinh = a.closest('figure');
+      var chuThich = hinh && hinh.querySelector('figcaption');
+      anh.src = a.getAttribute('href');
+      anh.alt = img ? img.alt : '';
+      chu.textContent = chuThich ? chuThich.textContent : '';
+      hop.showModal();
+    });
+    hop.addEventListener('click', function () { hop.close(); });
+    hop.addEventListener('close', function () { anh.removeAttribute('src'); });
+  })();
+
+  /* Nút đổi nền sáng / tối, ghi nhớ lựa chọn trên máy người xem */
+  (function () {
+    var nut = document.getElementById('doi-giao-dien');
+    var goc = document.documentElement;
+    if (!nut) return;
+    function dangToi() {
+      var t = goc.getAttribute('data-theme');
+      if (t) return t === 'dark';
+      return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    }
+    nut.addEventListener('click', function () {
+      var moi = dangToi() ? 'light' : 'dark';
+      goc.setAttribute('data-theme', moi);
+      try { localStorage.setItem('acont3d-giao-dien', moi); } catch (e) {}
+    });
+  })();
+
+  /* Liên hệ: điền sẵn tiêu đề và mẫu nội dung cho thư gửi acont3d@gmail.com; sửa chữ mẫu ở MAU */
+  (function () {
+    var DIA_CHI = 'acont3d@gmail.com';
+    var MAU = {
+      'bao-loi': {
+        tieu_de: '[Acont3d] Báo lỗi: ',
+        noi_dung: 'Phiên bản phần mềm: \nHệ điều hành: \n\nCác bước đã làm:\n1. \n2. \n3. \n\nKết quả mong muốn:\n\nKết quả thực tế (câu thông báo nếu có):\n\n(Đính kèm ảnh chụp màn hình, và file phiên .acont3d nếu được)\n'
+      },
+      'gop-y': {
+        tieu_de: '[Acont3d] Góp ý: ',
+        noi_dung: 'Nội dung góp ý:\n\n'
+      }
+    };
+    document.querySelectorAll('a[data-thu]').forEach(function (a) {
+      var mau = MAU[a.getAttribute('data-thu')];
+      if (!mau) return;
+      if (a.getAttribute('data-kieu') === 'gmail') {
+        a.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + DIA_CHI +
+          '&su=' + encodeURIComponent(mau.tieu_de) + '&body=' + encodeURIComponent(mau.noi_dung);
+      } else {
+        a.href = 'mailto:' + DIA_CHI + '?subject=' + encodeURIComponent(mau.tieu_de) +
+          '&body=' + encodeURIComponent(mau.noi_dung.replace(/\n/g, '\r\n'));
+      }
+    });
+
+    var nut = document.getElementById('chep-thu');
+    var bao = document.getElementById('bao-chep');
+    if (!nut) return;
+    var hen;
+    function chepCu(chu) {
+      try {
+        var o = document.createElement('textarea');
+        o.value = chu;
+        o.setAttribute('readonly', '');
+        o.style.position = 'fixed';
+        o.style.opacity = '0';
+        document.body.appendChild(o);
+        o.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(o);
+        return ok;
+      } catch (e) { return false; }
+    }
+    function baoKetQua(ok) {
+      if (!bao) return;
+      bao.textContent = ok ? 'Đã sao chép ' + DIA_CHI : 'Chưa sao chép được, hãy chọn địa chỉ ở trên rồi sao chép.';
+      clearTimeout(hen);
+      hen = setTimeout(function () { bao.textContent = ''; }, 3000);
+    }
+    nut.addEventListener('click', function () {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(DIA_CHI).then(function () { baoKetQua(true); }, function () { baoKetQua(chepCu(DIA_CHI)); });
+      } else {
+        baoKetQua(chepCu(DIA_CHI));
+      }
+    });
+  })();
+</script>
+</body>
+</html>
